@@ -1,0 +1,71 @@
+# === Sensitive Environment & Secret Files ===
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# === Private Databases ===
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# === Trained Model Binaries (23+ MB, reproducible via src/train.py) ===
+saved_models/*.pth
+saved_models/*.pth.enc
+saved_models/*.pt
+saved_models/*.h5
+saved_models/*.onnx
+
+# === Generated Datasets (1,200 PNGs, reproducible via src/generator.py) ===
+data/raw/
+data/processed/
+data/dataset_info.json
+
+# === Python Build Artifacts, Bytecode & Test Caches ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+wheels/
+*.egg-info/
+*.egg
+.installed.cfg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+
+# === Virtual Environments & Heavy Dependencies ===
+.venv/
+venv/
+env/
+ENV/
+.conda/
+node_modules/
+
+# === Logs ===
+*.log
+logs/
+
+# === IDE & OS Files ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini

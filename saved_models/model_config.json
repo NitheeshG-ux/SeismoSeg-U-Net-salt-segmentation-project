@@ -1,0 +1,21 @@
+{
+  "model_name": "SeismoSeg-UNet",
+  "task": "Binary Semantic Segmentation of Salt Deposits in Seismic Imagery",
+  "in_channels": 1,
+  "num_classes": 1,
+  "base_filters": 16,
+  "total_parameters": 1942289,
+  "best_epoch": 8,
+  "best_val_iou": 0.9618,
+  "total_epochs_trained": 8,
+  "training_time_seconds": 222.7,
+  "target_size": [
+    64,
+    64
+  ],
+  "threshold": 0.5,
+  "classes": {
+    "0": "Sedimentary Strata",
+    "1": "Subsurface Salt Deposit"
+  }
+}

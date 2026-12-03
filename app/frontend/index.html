@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SeismoSeg — Deep Learning Salt Detection</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="logo-icon">⚡</div>
+      <div class="brand">
+        <h1>SeismoSeg <span class="tag">AI Engine</span></h1>
+        <p class="subtitle">U-Net Based Deep Learning Framework for Precise Salt Deposit Detection in Seismic Imagery</p>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="system-status online" id="sys-status">
+        <span class="status-dot"></span> Model Ready
+      </div>
+    </div>
+  </header>
+
+  <!-- Metrics Banner -->
+  <section class="metrics-banner">
+    <div class="kpi-card">
+      <div class="kpi-label">Test Set Mean IoU</div>
+      <div class="kpi-value highlight" id="kpi-iou">94.17%</div>
+      <div class="kpi-sub">Jaccard Overlap Index</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Dice Coefficient (F1)</div>
+      <div class="kpi-value" id="kpi-dice">95.53%</div>
+      <div class="kpi-sub">Harmonic Mean</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Pixel Accuracy</div>
+      <div class="kpi-value" id="kpi-acc">97.19%</div>
+      <div class="kpi-sub">Total Pixel Correctness</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ROC-AUC Score</div>
+      <div class="kpi-value highlight-alt" id="kpi-auc">0.9964</div>
+      <div class="kpi-sub">Discriminative Capability</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Architecture</div>
+      <div class="kpi-value" style="font-size: 1.1rem; color: #a5b4fc;">4-Stage U-Net</div>
+      <div class="kpi-sub">1.94M Parameters</div>
+    </div>
+  </section>
+
+  <!-- Main Container -->
+  <main class="main-layout">
+    <!-- Left Column: Controls and Input -->
+    <aside class="control-panel">
+      <!-- Upload Box -->
+      <div class="card">
+        <h3>1. Seismic Section Input</h3>
+        <p class="help-text">Upload a grayscale seismic reflection image (PNG / JPG) or choose a benchmark sample below.</p>
+        
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept="image/png, image/jpeg" style="display: none;">
+          <div class="dropzone-inner" id="dropzone-trigger">
+            <div class="upload-icon">📁</div>
+            <p><strong>Click to browse</strong> or drag & drop</p>
+            <span class="file-hint">Grayscale Seismic 101x101 or any size</span>
+          </div>
+          <div id="file-preview-strip" class="file-preview-strip hidden">
+            <span id="preview-filename">image.png</span>
+            <button class="btn-clear" id="btn-clear-file">✕</button>
+          </div>
+        </div>
+
+        <div class="sample-section">
+          <div class="sample-header">Or select a geological sample:</div>
+          <div class="sample-grid" id="sample-buttons">
+            <button class="sample-btn" data-type="empty">
+              <span class="sample-tag no-salt">0% Salt</span>
+              <span class="sample-name">Sedimentary Strata</span>
+            </button>
+            <button class="sample-btn" data-type="low">
+              <span class="sample-tag partial-salt">12% Salt</span>
+              <span class="sample-name">Diapir Flank</span>
+            </button>
+            <button class="sample-btn" data-type="medium">
+              <span class="sample-tag partial-salt">38% Salt</span>
+              <span class="sample-name">Salt Dome Peak</span>
+            </button>
+            <button class="sample-btn" data-type="high">
+              <span class="sample-tag heavy-salt">74% Salt</span>
+              <span class="sample-name">Massive Salt Body</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings & Controls -->
+      <div class="card">
+        <h3>2. Hyperparameter Settings</h3>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Detection Threshold:</span>
+            <span class="badge-val" id="thresh-val">0.50</span>
+          </div>
+          <input type="range" id="thresh-slider" min="0.10" max="0.90" step="0.05" value="0.50">
+          <small class="slider-hint">Controls salt probability cutoff threshold.</small>
+        </div>
+
+        <div class="control-group" style="margin-top: 15px;">
+          <div class="control-label">
+            <span>Overlay Blending Opacity:</span>
+            <span class="badge-val" id="opacity-val">65%</span>
+          </div>
+          <input type="range" id="opacity-slider" min="0" max="100" step="5" value="65">
+          <small class="slider-hint">Adjust visual blend between seismic and mask.</small>
+        </div>
+
+        <button class="btn-primary" id="btn-predict" style="margin-top: 20px;">
+          <span>⚡ Run SeismoSeg U-Net</span>
+        </button>
+      </div>
+
+      <!-- Geological Verdict Card -->
+      <div class="card verdict-card">
+        <h3>3. Geological Diagnostics</h3>
+        <div class="verdict-banner" id="verdict-banner">
+          <span class="verdict-icon" id="verdict-icon">🔍</span>
+          <div>
+            <div class="verdict-title" id="verdict-title">Awaiting Input</div>
+            <div class="verdict-desc" id="verdict-desc">Select or upload a seismic image to run analysis.</div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-name">Salt Coverage</span>
+            <span class="stat-number" id="stat-coverage">--%</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-name">Confidence</span>
+            <span class="stat-number" id="stat-conf">--</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-name">Salt Pixels</span>
+            <span class="stat-number" id="stat-pixels">-- px</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column: Visualization Quad -->
+    <section class="display-panel">
+      <div class="panel-header">
+        <h2>Seismic Visual Interpretation Suite</h2>
+        <div class="view-toggles">
+          <button class="view-btn active" data-view="quad">4-Quadrant View</button>
+          <button class="view-btn" data-view="overlay">Composite Overlay Focus</button>
+        </div>
+      </div>
+
+      <!-- 4 Quad Views -->
+      <div class="quad-grid" id="quad-container">
+        <!-- 1. Seismic Reflection Input -->
+        <div class="view-box">
+          <div class="view-title">
+            <span>1. Raw Seismic Reflection Section</span>
+            <small>Input Grayscale Profile</small>
+          </div>
+          <div class="img-wrapper" id="wrap-raw">
+            <img id="img-raw" src="" alt="Seismic Input" class="result-img">
+            <div class="placeholder-text" id="raw-placeholder">Upload or select sample image</div>
+          </div>
+        </div>
+
+        <!-- 2. U-Net Predicted Binary Mask -->
+        <div class="view-box">
+          <div class="view-title">
+            <span>2. Deep Learning Segmentation Mask</span>
+            <small>Salt Deposit: White (1) | Sediment: Black (0)</small>
+          </div>
+          <div class="img-wrapper" id="wrap-mask">
+            <img id="img-mask" src="" alt="Salt Mask" class="result-img">
+            <div class="placeholder-text" id="mask-placeholder">Segmentation mask will appear here</div>
+          </div>
+        </div>
+
+        <!-- 3. Probability Heatmap -->
+        <div class="view-box">
+          <div class="view-title">
+            <span>3. Continuous Salt Probability Heatmap</span>
+            <small>Jet Colormap: Blue=0.0 → Red=1.0</small>
+          </div>
+          <div class="img-wrapper" id="wrap-heatmap">
+            <img id="img-heatmap" src="" alt="Probability Heatmap" class="result-img">
+            <div class="placeholder-text" id="heat-placeholder">Probability map will appear here</div>
+          </div>
+        </div>
+
+        <!-- 4. Composite Geological Overlay -->
+        <div class="view-box">
+          <div class="view-title">
+            <span>4. Geological Boundary Overlay</span>
+            <small>Red Overlay + Yellow Contour Boundary</small>
+          </div>
+          <div class="img-wrapper" id="wrap-overlay">
+            <img id="img-overlay" src="" alt="Boundary Overlay" class="result-img">
+            <div class="placeholder-text" id="over-placeholder">Overlay composite will appear here</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evaluation Reports Tabs -->
+      <div class="reports-section">
+        <div class="section-title-row">
+          <h3>Model Validation & Research Artifacts</h3>
+          <div class="report-tabs">
+            <button class="tab-btn active" data-report="loss_accuracy_curves.png">Loss & IoU Progression</button>
+            <button class="tab-btn" data-report="confusion_matrix.png">Confusion Matrix</button>
+            <button class="tab-btn" data-report="roc_curve.png">ROC Curve (AUC 0.9964)</button>
+            <button class="tab-btn" data-report="sample_predictions.png">Test Set Qualitative Grid</button>
+          </div>
+        </div>
+        <div class="report-viewer">
+          <img id="report-img" src="/api/reports/loss_accuracy_curves.png" alt="Research Report Visualization">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; 2026 SeismoSeg AI Framework. All rights reserved.</p>
+      <p class="credits">Advanced Deep Learning for Geophysical Exploration &amp; Subsurface Seismic Interpretation</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
